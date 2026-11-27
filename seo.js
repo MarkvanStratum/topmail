@@ -1,3 +1,5 @@
+import {extraPages} from "./extra-seo.js";
+import {installLegal} from "./legal.js";
 
 import {readFileSync} from "node:fs";
 import {catalogs, choose, languageBar, localePath, direction, translate} from "./locales.js";
@@ -9,7 +11,7 @@ export function sourcePages(domain,free){
 
  const pages=[
  ['/',
- `${offer} – Create your email address`,
+ free?`Free email account – No phone number required`:`${offer} – Create your email address`,
  free
  ? 'Create your 100% free email account with Topmail. No hidden fees, no phone number, no ID documents and no mandatory two-factor authentication. Send and receive emails directly from your browser.'
  : 'Create a personal email address with just a username and password. No phone number or ID required. Send and receive emails from your browser.',
@@ -79,14 +81,14 @@ export function sourcePages(domain,free){
  [
  ['Is Topmail free?',free?'Yes. Topmail is 100% free to use. There are no hidden fees.':'Topmail provides personal email accounts.'],
  ['Do I need a phone number or ID?','No. You can register with just a username and password. No phone number, ID documents, SMS verification or mandatory two-factor authentication is required.'],
- ['Can I send and receive email?','The application supports both when the operator has configured inbound routing and outbound delivery.'],
+ ['Can I send and receive email?','Yes. You can send and receive email online. Delivery may be delayed or filtered by other providers.'],
  ['Can I recover my password?','Password recovery is not currently implemented. Keep your password in a secure password manager.'],
  ['Can I use a desktop email client?','Not currently. Access your mailbox through the web interface.'],
  ['Are there sending limits?','Yes. Accounts currently have a limit of 20 outgoing messages per 24 hours.']
  ]]
  ];
 
- return pages;
+ return [...pages,...extraPages(domain,free)];
 }
 
 export function installSEO(app,{domain,signup}) {
@@ -97,6 +99,7 @@ export function installSEO(app,{domain,signup}) {
  const ready=signup && process.env.SEO_INDEXABLE==='true';
 
  const pages=sourcePages(domain,free);
+ installLegal(app,{origin,brand});
 
  const render=(page,lang)=>{
 
@@ -253,7 +256,7 @@ ${links}
 
 <footer>
 © ${new Date().getFullYear()} ${esc(brand)} ·
-<a href="${localePath(lang,'/help')}">${esc(t('Help'))}</a>
+<a href="${localePath(lang,'/help')}">${esc(t('Help'))}</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy Policy</a>
 </footer>
 
 </body>
@@ -321,6 +324,8 @@ Disallow: /api/
 Disallow: /inbound
 Disallow: /language/
 Disallow: /translations/
+Disallow: /admin
+Disallow: /admin-api
 ${ready?'':'# Public pages carry noindex until launch.\n'}Sitemap: ${origin}/sitemap.xml
 `
  )
@@ -334,7 +339,7 @@ ${ready?Object.keys(catalogs).flatMap(l=>
  pages.map(([p])=>
  `<url><loc>${esc(origin+localePath(l,p))}</loc></url>`
  )
- ).join(''):''}
+ ).join('')+['/terms','/privacy'].map(p=>`<url><loc>${esc(origin+p)}</loc></url>`).join(''):''}
 </urlset>`
  )
  );
