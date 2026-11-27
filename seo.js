@@ -195,7 +195,12 @@ ${languageBar(lang,path)}
 
 <main id="content">
 
-${path==='/'?`<section class="privacy-hero">
+${path==='/'?`<section class="privacy-statement" aria-labelledby="privacy-statement-title">
+<svg class="privacy-statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg>
+<h2 id="privacy-statement-title">Your personal data is not our business.</h2>
+<p class="privacy-promise">No unnecessary data collection. No profiling. No data selling. Ever.</p>
+<p class="privacy-detail">We provide email, not advertising profiles. We don't track your activity or read your emails for advertising purposes. We only process the information necessary to operate your email service.</p>
+</section><section class="privacy-hero">
 <div class="hero-copy"><p class="eyebrow">${free?'FREE EMAIL · PRIVACY FIRST':'PERSONAL EMAIL · PRIVACY FIRST'}</p>
 <h1>Your email.<br>Your privacy.<br><span>Your freedom.</span></h1>
 <p class="lead">${free?'Free email':'Personal email'} without a phone number or ID. No advertising profiles. No selling your personal data. Just the email service you need.</p>
