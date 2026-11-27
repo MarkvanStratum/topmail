@@ -11,14 +11,15 @@ export function sourcePages(domain,free){
 
  const pages=[
  ['/',
- free?`Free email account – No phone number required`:`${offer} – Create your email address`,
+ free?`Free private email – No phone number required`:`${offer} – Create your email address`,
  free
- ? 'Create your 100% free email account with Topmail. No hidden fees, no phone number, no ID documents and no mandatory two-factor authentication. Send and receive emails directly from your browser.'
+ ? 'Create a free email account without a phone number or ID. No advertising profiles or sale of personal data. Send and receive email with Topmail.'
  : 'Create a personal email address with just a username and password. No phone number or ID required. Send and receive emails from your browser.',
- `${offer} — no complications, no unnecessary verification.`,
+ `Your email. Your privacy. Your freedom.`,
  [
  [free?'100% free to use':'Simple email access',free?'Enjoy your own personal email account completely free of charge. No hidden fees. Just create an account and start using it.':'Create a personal email account and access your inbox directly from your browser.'],
  ['No phone number or ID','Register with a username and password. No SMS verification or mandatory two-factor authentication.'],
+ ['Privacy without unnecessary data', 'We do not sell personal data or use it for advertising profiles. We process account and message information to provide email, protect the service and meet legal obligations.'],
  ['Your own email address',`Choose an available username at ${domain}. Your account has a personal inbox, sent messages and drafts.`],
  ['Email from your browser','Read messages, compose plain-text emails, reply, forward and search your mailbox without installing an app.'],
  ['Organise your inbox','Move messages to archive, trash or spam folders. Download attachments from messages you receive.']
@@ -173,7 +174,7 @@ ${lang==='en'&&path==='/'?'<script defer src="/locale.js"></script>':''}
 
 </head>
 
-<body>
+<body class="${path==='/'?'privacy-home':''}">
 
 <a class="skip" href="#content">${esc(t('Skip to content'))}</a>
 
@@ -183,6 +184,7 @@ ${lang==='en'&&path==='/'?'<script defer src="/locale.js"></script>':''}
 
 <nav aria-label="Main navigation">
 <a href="${localePath(lang,'/webmail')}">${esc(t('Features'))}</a>
+<a href="/privacy">Privacy</a>
 <a href="${localePath(lang,'/help')}">${esc(t('Help'))}</a>
 <a href="${localePath(lang,'/login')}">${esc(t('Sign in'))}</a>
 </nav>
@@ -193,7 +195,15 @@ ${languageBar(lang,path)}
 
 <main id="content">
 
-<section class="hero ${path==='/'?'home-hero':''}">
+${path==='/'?`<section class="privacy-hero">
+<div class="hero-copy"><p class="eyebrow">${free?'FREE EMAIL · PRIVACY FIRST':'PERSONAL EMAIL · PRIVACY FIRST'}</p>
+<h1>Your email.<br>Your privacy.<br><span>Your freedom.</span></h1>
+<p class="lead">${free?'Free email':'Personal email'} without a phone number or ID. No advertising profiles. No selling your personal data. Just the email service you need.</p>
+<div class="hero-actions"><a class="cta" href="${localePath(lang,'/register')}">${signup?'Create your '+(free?'free ':'')+'email':'View registration status'} →</a><a class="secondary" href="${localePath(lang,'/login')}">Sign in</a></div>
+<p class="hero-note">${signup?'Just a username and password.':'New registrations are currently closed.'} ${free?'No subscription fees.':''}</p></div>
+<div class="privacy-visual"><div class="visual-top"><span class="visual-mark">✦</span><span>YOUR SPACE ONLINE</span></div><div class="envelope" aria-hidden="true"><svg viewBox="0 0 240 150" fill="none"><rect x="16" y="20" width="208" height="110" rx="18" stroke="currentColor" stroke-width="3"/><path d="m20 30 100 70 100-70M20 120l70-53m130 53-70-53" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="191" cy="111" r="30" fill="#b9f5d5" stroke="#102e35" stroke-width="4"/><path d="m178 111 9 9 17-19" stroke="#102e35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="visual-address">you@${esc(domain)}</div><div class="visual-caption">Your inbox. Not an advertising profile.</div></div></section>
+<section class="privacy-pillars" aria-label="Our commitments"><article><span>01 / SIMPLICITY</span><h2>No phone. No ID.</h2><p>Choose a username and password. No mandatory SMS verification or identity documents.</p></article><article><span>02 / PRIVACY</span><h2>No data selling.</h2><p>We do not sell personal data or use your email activity to build advertising profiles.</p></article><article><span>03 / ACCESS</span><h2>${free?'Free means free.':'Email made simple.'}</h2><p>${free?'No paid subscription or hidden fees.':'Access your email directly in your browser.'} Send and receive email online.</p></article></section>
+<section class="privacy-explain"><div><p class="eyebrow">TRANSPARENCY BY DESIGN</p><h2>Only the information needed to run your email.</h2></div><div><p>We do not ask for your real name, phone number or identity documents at signup. We store your account details, messages and necessary operational information to deliver email, prevent abuse and meet legal obligations.</p><p>Our service is not end-to-end encrypted. Learn exactly what we process and why in our <a href="/privacy">Privacy Policy</a>.</p></div></section>`:`<section class="hero">
 
 <p class="eyebrow">
 ${esc(t(path==='/'?(free?'100% FREE EMAIL. ZERO HASSLE.':'EMAIL. ZERO HASSLE.'):'PERSONAL WEBMAIL'))}
@@ -229,8 +239,9 @@ ${esc(t('New registrations are currently closed.'))}
 </p>
 `:''}
 
-</section>
+</section>`}
 
+${path==='/'?'<h2 class="feature-heading">Everything you need for everyday email</h2>':''}
 <div class="sections">
 
 ${sections.map(([h,b])=>
