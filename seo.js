@@ -11,7 +11,7 @@ export function sourcePages(domain,free){
 
  const pages=[
  ['/',
- free?`Free private email – No phone number required`:`${offer} – Create your email address`,
+ free?`Free Private Email – We Never Sell or Exploit Your Personal Data`:`${offer} – Create your email address`,
  free
  ? 'Create a free email account without a phone number or ID. No advertising profiles or sale of personal data. Send and receive email with Topmail.'
  : 'Create a personal email address with just a username and password. No phone number or ID required. Send and receive emails from your browser.',
