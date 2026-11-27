@@ -17,5 +17,25 @@ app.get('/api/messages/:id',auth,wrap(async(q,s)=>{const r=await db.query('UPDAT
 app.post('/api/messages/:id/move',auth,wrap(async(q,s)=>{if(!['trash','inbox','archive','spam'].includes(q.body.folder))return s.sendStatus(400);await db.query('UPDATE messages SET folder=$1 WHERE uid=$2 AND id=$3',[q.body.folder,q.user.id,q.params.id]);s.json({ok:true})}));
 const transport=SMTP_HOST?nodemailer.createTransport({host:SMTP_HOST,port:Number(SMTP_PORT),secure:Number(SMTP_PORT)===465,requireTLS:Number(SMTP_PORT)!==465,auth:{user:SMTP_USER,pass:SMTP_PASS}}):null;
 app.post('/api/compose',auth,wrap(async(q,s)=>{const {to='',subject='',body='',attachments=[],draft=false}=q.body;if(typeof to!=='string'||typeof subject!=='string'||typeof body!=='string'||subject.length>300||body.length>200000||!Array.isArray(attachments)||attachments.length>5||attachments.some(a=>typeof a.name!=='string'||typeof a.data!=='string'||a.data.length>7000000)||attachments.reduce((n,a)=>n+a.data.length,0)>10000000)return s.sendStatus(400);if(!draft){if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to)||!transport)return s.status(400).json({error:'Valid recipient and configured SMTP required'});const c=await db.connect();try{await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock($1::bigint)',[q.user.id]);const r=await c.query("SELECT count(*) FROM sends WHERE uid=$1 AND created>now()-interval '24 hours'",[q.user.id]);if(Number(r.rows[0].count)>=20){await c.query('ROLLBACK');return s.status(429).json({error:'Daily limit reached'});}await c.query('INSERT INTO sends(uid) VALUES($1)',[q.user.id]);await c.query('COMMIT')}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}await transport.sendMail({from:q.user.address,to,subject,text:body,attachments:attachments.map(a=>({filename:a.name,content:Buffer.from(a.data,'base64')}))});}await db.query('INSERT INTO messages(uid,folder,sender,recipient,subject,body,attachments,seen,direction) VALUES($1,$2,$3,$4,$5,$6,$7,true,$8)',[q.user.id,draft?'drafts':'sent',q.user.address,to,subject,body,JSON.stringify(attachments),draft?'draft':'sent']);s.json({ok:true})}));
+app.post('/inbound/recipient',wrap(async(q,s)=>{
+    const supplied=q.get('authorization')||'';
+
+    if(!crypto.timingSafeEqual(
+        Buffer.from(hash(supplied)),
+        Buffer.from(hash('Bearer '+INBOUND_SECRET))
+    ))return s.sendStatus(403);
+
+    const {recipient}=q.body;
+
+    if(typeof recipient!=='string')
+        return s.sendStatus(400);
+
+    const r=await db.query(
+        'SELECT id FROM users WHERE address=$1',
+        [recipient.toLowerCase()]
+    );
+
+    s.json({exists:r.rows.length>0});
+}));
 app.post('/inbound',wrap(async(q,s)=>{const supplied=q.get('authorization')||'';if(!crypto.timingSafeEqual(Buffer.from(hash(supplied)),Buffer.from(hash('Bearer '+INBOUND_SECRET))))return s.sendStatus(403);const {recipient,raw}=q.body;if(typeof recipient!=='string'||typeof raw!=='string')return s.sendStatus(400);const r=await db.query('SELECT id FROM users WHERE address=$1',[recipient.toLowerCase()]);if(!r.rows.length)return s.sendStatus(404);const m=await simpleParser(Buffer.from(raw,'base64'));const a=m.attachments.filter(x=>x.size<=5000000).slice(0,5).map(x=>({name:x.filename||'attachment',data:x.content.toString('base64')}));await db.query('INSERT INTO messages(uid,folder,sender,recipient,subject,body,attachments,direction) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[r.rows[0].id,'inbox',m.from?.text||'Unknown',recipient,(m.subject||'').slice(0,300),(m.text||'').slice(0,200000),JSON.stringify(a),'received']);s.json({ok:true})}));
 installSEO(app,{domain:MAIL_DOMAIN,signup:PUBLIC_SIGNUP==='true'});app.use(express.static('public',{index:false}));app.use((q,s)=>s.status(404).set('X-Robots-Tag','noindex').type('text/plain').send('Page not found'));app.use((err,q,s,n)=>{console.error(err.message);s.status(500).json({error:'Request failed'});});app.listen(Number(PORT),'0.0.0.0');
