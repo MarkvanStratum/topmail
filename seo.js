@@ -1,32 +1,389 @@
+
 import {readFileSync} from "node:fs";
 import {catalogs, choose, languageBar, localePath, direction, translate} from "./locales.js";
+
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function sourcePages(domain,free){const offer=free?'Free email account':'Personal email account';
+
+export function sourcePages(domain,free){
+ const offer=free?'100% free email account':'Personal email account';
+
  const pages=[
- ['/',`${offer} – Create your email address`,`${offer}: create an email address with just a username and password. No phone number or ID required. Send and receive emails from your browser.`,`${offer} — no unnecessary complications.`,[['No phone number or ID','Register with a username and password. No SMS verification or mandatory two-factor authentication.'],['Your own email address',`Choose an available username at ${domain}. Your account has a personal inbox, sent messages and drafts.`],['Email from your browser','Read messages, compose plain-text emails, reply, forward and search your mailbox without installing an app.'],['Organise your inbox','Move messages to archive, trash or spam folders. Download attachments from messages you receive.']]],
- ['/create-email-account','Create an email account','Learn how to choose an email address and open a personal webmail account.','How to create an email account',[['Choose your address',`Pick a memorable username. Your address will end in @${domain}. Avoid including sensitive personal details in your username.`],['Choose a strong password','Use a unique password of at least 12 characters. A password manager can help you store it safely. Password recovery is not currently available, so keep it safe.'],['Start using your inbox','After registration, sign in to your mailbox. Use Compose to enter a recipient, subject and message. Send a test message to a trusted contact and ask them to reply.']]],
- ['/webmail','Webmail features and browser email','Explore browser-based email, message folders, search and attachments.','Webmail: your email in a browser',[['What is webmail?','Webmail lets you read and send email through a website rather than installing a desktop mail client. You can access it from a compatible browser.'],['Inbox and sent mail','Incoming messages appear in your inbox. Sent messages are stored after submission to the outbound mail provider; submission does not guarantee delivery.'],['Current capabilities','The service supports plain-text messages, single-recipient sending, drafts, attachments and folder management. IMAP and POP access are not currently supported.']]],
- ['/guides/choose-email-address','How to choose a personal email address','Practical advice for choosing a memorable, professional email address.','Choosing a personal email address',[['Make it easy to share','A short name or a combination of initials and surname is easier to dictate and remember. Avoid long strings of numbers.'],['Think about your audience','For job applications and professional correspondence, a neutral username is often a better choice than a nickname.'],['Protect your privacy','Avoid using your birth date, phone number or home address in your email username. Use different passwords for different services.']]],
- ['/guides/send-email','How to send an email with an attachment','Learn to compose, address and send an email and attach a file.','How to send an email',[['Write your message','Open Compose, enter the recipient address and add a clear subject. Write your message and check the recipient before sending.'],['Add an attachment','Choose a file using the attachment input. Individual files are limited to 5 MB and the combined message size is limited. For large files, consider a trusted file-sharing service.'],['Check delivery','A message in Sent means it was submitted for delivery. If a recipient does not receive it, check the address and ask them to check their spam folder.']]],
- ['/guides/organise-inbox','How to organise your email inbox','Use search, archive, drafts and folders to manage everyday email.','How to organise your inbox',[['Archive messages','Move messages you want to keep but no longer need in your inbox to Archive.'],['Find a message','Search by sender, subject or message text within the selected folder. Try a distinctive word if you cannot remember the full subject.'],['Handle unwanted messages','Move suspicious messages to Spam and avoid opening unexpected attachments. The current spam folder is manual, not an automatic spam filter.']]],
- ['/help','Email help and frequently asked questions','Find answers about accounts, attachments, passwords and email delivery.','Email help',[['Can I send and receive email?','The application supports both when the operator has configured inbound routing and outbound delivery.'],['Can I recover my password?','Password recovery is not currently implemented. Keep your password in a secure password manager.'],['Can I use a desktop email client?','Not currently. Access your mailbox through the web interface.'],['Are there sending limits?','Yes. Accounts currently have a limit of 20 outgoing messages per 24 hours.']]]
+ ['/',
+ `${offer} – Create your email address`,
+ free
+ ? 'Create your 100% free email account with Topmail. No hidden fees, no phone number, no ID documents and no mandatory two-factor authentication. Send and receive emails directly from your browser.'
+ : 'Create a personal email address with just a username and password. No phone number or ID required. Send and receive emails from your browser.',
+ `${offer} — no complications, no unnecessary verification.`,
+ [
+ [free?'100% free to use':'Simple email access',free?'Enjoy your own personal email account completely free of charge. No hidden fees. Just create an account and start using it.':'Create a personal email account and access your inbox directly from your browser.'],
+ ['No phone number or ID','Register with a username and password. No SMS verification or mandatory two-factor authentication.'],
+ ['Your own email address',`Choose an available username at ${domain}. Your account has a personal inbox, sent messages and drafts.`],
+ ['Email from your browser','Read messages, compose plain-text emails, reply, forward and search your mailbox without installing an app.'],
+ ['Organise your inbox','Move messages to archive, trash or spam folders. Download attachments from messages you receive.']
+ ]],
+
+ ['/create-email-account',
+ free?'Create a free email account':'Create an email account',
+ free?'Create your free email address with Topmail. No phone number, ID documents or mandatory SMS verification required.':'Learn how to choose an email address and open a personal webmail account.',
+ free?'How to create a free email account':'How to create an email account',
+ [
+ ['Choose your address',`Pick a memorable username. Your address will end in @${domain}. Avoid including sensitive personal details in your username.`],
+ ['Choose a strong password','Use a unique password of at least 12 characters. A password manager can help you store it safely. Password recovery is not currently available, so keep it safe.'],
+ ['Start using your inbox','After registration, sign in to your mailbox. Use Compose to enter a recipient, subject and message. Send a test message to a trusted contact and ask them to reply.']
+ ]],
+
+ ['/webmail',
+ 'Webmail features and browser email',
+ 'Explore browser-based email, message folders, search and attachments.',
+ 'Webmail: your email in a browser',
+ [
+ ['What is webmail?','Webmail lets you read and send email through a website rather than installing a desktop mail client. You can access it from a compatible browser.'],
+ ['Inbox and sent mail','Incoming messages appear in your inbox. Sent messages are stored after submission to the outbound mail provider; submission does not guarantee delivery.'],
+ ['Current capabilities','The service supports plain-text messages, single-recipient sending, drafts, attachments and folder management. IMAP and POP access are not currently supported.']
+ ]],
+
+ ['/guides/choose-email-address',
+ 'How to choose a personal email address',
+ 'Practical advice for choosing a memorable, professional email address.',
+ 'Choosing a personal email address',
+ [
+ ['Make it easy to share','A short name or a combination of initials and surname is easier to dictate and remember. Avoid long strings of numbers.'],
+ ['Think about your audience','For job applications and professional correspondence, a neutral username is often a better choice than a nickname.'],
+ ['Protect your privacy','Avoid using your birth date, phone number or home address in your email username. Use different passwords for different services.']
+ ]],
+
+ ['/guides/send-email',
+ 'How to send an email with an attachment',
+ 'Learn to compose, address and send an email and attach a file.',
+ 'How to send an email',
+ [
+ ['Write your message','Open Compose, enter the recipient address and add a clear subject. Write your message and check the recipient before sending.'],
+ ['Add an attachment','Choose a file using the attachment input. Individual files are limited to 5 MB and the combined message size is limited. For large files, consider a trusted file-sharing service.'],
+ ['Check delivery','A message in Sent means it was submitted for delivery. If a recipient does not receive it, check the address and ask them to check their spam folder.']
+ ]],
+
+ ['/guides/organise-inbox',
+ 'How to organise your email inbox',
+ 'Use search, archive, drafts and folders to manage everyday email.',
+ 'How to organise your inbox',
+ [
+ ['Archive messages','Move messages you want to keep but no longer need in your inbox to Archive.'],
+ ['Find a message','Search by sender, subject or message text within the selected folder. Try a distinctive word if you cannot remember the full subject.'],
+ ['Handle unwanted messages','Move suspicious messages to Spam and avoid opening unexpected attachments. The current spam folder is manual, not an automatic spam filter.']
+ ]],
+
+ ['/help',
+ 'Email help and frequently asked questions',
+ 'Find answers about accounts, attachments, passwords and email delivery.',
+ 'Email help',
+ [
+ ['Is Topmail free?',free?'Yes. Topmail is 100% free to use. There are no hidden fees.':'Topmail provides personal email accounts.'],
+ ['Do I need a phone number or ID?','No. You can register with just a username and password. No phone number, ID documents, SMS verification or mandatory two-factor authentication is required.'],
+ ['Can I send and receive email?','The application supports both when the operator has configured inbound routing and outbound delivery.'],
+ ['Can I recover my password?','Password recovery is not currently implemented. Keep your password in a secure password manager.'],
+ ['Can I use a desktop email client?','Not currently. Access your mailbox through the web interface.'],
+ ['Are there sending limits?','Yes. Accounts currently have a limit of 20 outgoing messages per 24 hours.']
+ ]]
  ];
-return pages;}
+
+ return pages;
+}
+
 export function installSEO(app,{domain,signup}) {
+
  const origin = new URL(process.env.SITE_URL || `https://${domain}`).origin;
- const brand=process.env.SITE_NAME || 'NovaMail';
+ const brand=process.env.SITE_NAME || 'Topmail';
  const free=process.env.FREE_PLAN==='true';
  const ready=signup && process.env.SEO_INDEXABLE==='true';
 
  const pages=sourcePages(domain,free);
 
- const render=(page,lang)=>{const t=x=>translate(lang,x,domain);const [path,title,description,h1,sections]=[page[0],...page.slice(1,4).map(t),page[4].map(a=>a.map(t))];const url=origin+localePath(lang,path);const links=pages.map(([p,v])=>`<a href="${localePath(lang,p)}">${esc(t(v))}</a>`).join('');const alternates=Object.keys(catalogs).map(l=>`<link rel="alternate" hreflang="${l}" href="${esc(origin+localePath(l,path))}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${esc(origin+path)}">`;const schema=JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description,url,inLanguage:lang,isPartOf:{'@type':'WebSite',name:brand,url:origin+'/'} }).replace(/</g,'\\u003c');return `<!doctype html><html lang="${lang}" dir="${direction(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | ${esc(brand)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${ready?'index,follow':'noindex,follow'}"><link rel="canonical" href="${esc(url)}">${alternates}<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:site_name" content="${esc(brand)}"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#3159d9">${process.env.GOOGLE_SITE_VERIFICATION?`<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">`:''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/seo.css"><script type="application/ld+json">${schema}</script>${lang==='en'&&path==='/'?'<script defer src="/locale.js"></script>':''}</head><body><a class="skip" href="#content">${esc(t('Skip to content'))}</a><header><a class="brand" href="${localePath(lang,'/')}">✦ ${esc(brand)}</a><nav aria-label="Main navigation"><a href="${localePath(lang,'/webmail')}">${esc(t('Features'))}</a><a href="${localePath(lang,'/help')}">${esc(t('Help'))}</a><a href="${localePath(lang,'/login')}">${esc(t('Sign in'))}</a></nav>${languageBar(lang,path)}</header><main id="content"><section class="hero ${path==='/'?'home-hero':''}"><p class="eyebrow">${esc(t(path==='/'?(free?'FREE EMAIL. ZERO HASSLE.':'EMAIL. ZERO HASSLE.'):'PERSONAL WEBMAIL'))}</p><h1>${esc(h1)}</h1><p>${esc(description)}</p><a class="cta" href="${localePath(lang,'/register')}">${esc(t(signup?'Create Email Account Now':'View registration status'))}</a><a class="secondary" href="${localePath(lang,'/login')}">${esc(t('Sign in'))}</a>${path==='/'&&signup?`<p class="status">${esc(t('No phone number. No ID documents. Just a username and password.'))}</p>`:''}${!signup?`<p class="status">${esc(t('New registrations are currently closed.'))}</p>`:''}</section><div class="sections">${sections.map(([h,b])=>`<section><h2>${esc(h)}</h2><p>${esc(b)}</p></section>`).join('')}</div><section class="resources"><h2>${esc(t('Explore email resources'))}</h2><nav aria-label="Email resources">${links}</nav></section></main><footer>© ${new Date().getFullYear()} ${esc(brand)} · <a href="${localePath(lang,'/help')}">${esc(t('Help'))}</a></footer></body></html>`};
- for(const lang of Object.keys(catalogs))for(const page of pages)app.get(localePath(lang,page[0]),(q,s)=>{s.set('Cache-Control','public, max-age=300');s.type('html').send(render(page,lang))});
- app.get('/language/:lang',(q,s)=>{const lang=q.params.lang;if(!Object.hasOwn(catalogs,lang))return s.sendStatus(404);const path=String(q.query.path||'/');const allowed=[...pages.map(p=>p[0]),'/login','/register'];s.cookie('language',lang,{maxAge:31536000000,sameSite:'lax',secure:true});s.set('Cache-Control','no-store').redirect(303,localePath(lang,allowed.includes(path)?path:'/'));});
- app.get('/locale-suggestion',(q,s)=>s.set('Cache-Control','private, no-store').json({language:choose(q)}));
- app.get('/locale.js',(q,s)=>s.type('application/javascript').send(`fetch('/locale-suggestion').then(r=>r.json()).then(({language})=>{if(language!=='en' && location.pathname==='/' && !sessionStorage.getItem('localeVisited')){sessionStorage.setItem('localeVisited','1');location.replace('/'+language+'/')}}).catch(()=>{});`));
- app.get('/robots.txt',(q,s)=>s.type('text/plain').send(`User-agent: *\nDisallow: /api/\nDisallow: /inbound\nDisallow: /language/\nDisallow: /translations/\n${ready?'':'# Public pages carry noindex until launch.\n'}Sitemap: ${origin}/sitemap.xml\n`));
- app.get('/sitemap.xml',(q,s)=>s.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ready?Object.keys(catalogs).flatMap(l=>pages.map(([p])=>`<url><loc>${esc(origin+localePath(l,p))}</loc></url>`)).join(''):''}</urlset>`));
- for(const lang of Object.keys(catalogs))app.get(['/login','/register'].map(p=>localePath(lang,p)).concat(lang==='en'?['/webmail.html']:[]),(q,s)=>{s.set({'X-Robots-Tag':'noindex, nofollow','Cache-Control':'no-store'});let html=readFileSync(new URL('./public/webmail.html',import.meta.url),'utf8');html=html.replace('lang="en"',`lang="${lang}" dir="${direction(lang)}"`).replace('</header>',languageBar(lang,q.path.endsWith('register')?'/register':'/login')+'</header>');html=html.replace(/>([^<>]+)</g,(m,v)=>v.trim()?`>${esc(translate(lang,v,domain))}<`:m).replace(/placeholder="([^"]+)"/g,(m,v)=>`placeholder="${esc(translate(lang,v,domain))}"`);s.type('html').send(html)});
- app.get('/translations/:lang',(q,s)=>s.json(Object.hasOwn(catalogs,q.params.lang)?catalogs[q.params.lang]:{}));
+ const render=(page,lang)=>{
+
+ const t=x=>translate(lang,x,domain);
+
+ const [path,title,description,h1,sections]=[
+ page[0],
+ ...page.slice(1,4).map(t),
+ page[4].map(a=>a.map(t))
+ ];
+
+ const url=origin+localePath(lang,path);
+
+ const links=pages.map(([p,v])=>
+ `<a href="${localePath(lang,p)}">${esc(t(v))}</a>`
+ ).join('');
+
+ const alternates=Object.keys(catalogs).map(l=>
+ `<link rel="alternate" hreflang="${l}" href="${esc(origin+localePath(l,path))}">`
+ ).join('')+
+ `<link rel="alternate" hreflang="x-default" href="${esc(origin+path)}">`;
+
+ const schema=JSON.stringify({
+ '@context':'https://schema.org',
+ '@type':'WebPage',
+ name:title,
+ description,
+ url,
+ inLanguage:lang,
+ isPartOf:{
+ '@type':'WebSite',
+ name:brand,
+ url:origin+'/'
+ }
+ }).replace(/</g,'\\u003c');
+
+ return `<!doctype html>
+<html lang="${lang}" dir="${direction(lang)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>${esc(title)} | ${esc(brand)}</title>
+
+<meta name="description" content="${esc(description)}">
+<meta name="robots" content="${ready?'index,follow':'noindex,follow'}">
+
+<link rel="canonical" href="${esc(url)}">
+
+${alternates}
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:site_name" content="${esc(brand)}">
+
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#3159d9">
+
+${process.env.GOOGLE_SITE_VERIFICATION
+?`<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">`
+:''}
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/seo.css">
+
+<script type="application/ld+json">${schema}</script>
+
+${lang==='en'&&path==='/'?'<script defer src="/locale.js"></script>':''}
+
+</head>
+
+<body>
+
+<a class="skip" href="#content">${esc(t('Skip to content'))}</a>
+
+<header>
+
+<a class="brand" href="${localePath(lang,'/')}">✦ ${esc(brand)}</a>
+
+<nav aria-label="Main navigation">
+<a href="${localePath(lang,'/webmail')}">${esc(t('Features'))}</a>
+<a href="${localePath(lang,'/help')}">${esc(t('Help'))}</a>
+<a href="${localePath(lang,'/login')}">${esc(t('Sign in'))}</a>
+</nav>
+
+${languageBar(lang,path)}
+
+</header>
+
+<main id="content">
+
+<section class="hero ${path==='/'?'home-hero':''}">
+
+<p class="eyebrow">
+${esc(t(path==='/'?(free?'100% FREE EMAIL. ZERO HASSLE.':'EMAIL. ZERO HASSLE.'):'PERSONAL WEBMAIL'))}
+</p>
+
+<h1>${esc(h1)}</h1>
+
+<p>${esc(description)}</p>
+
+<a class="cta" href="${localePath(lang,'/register')}">
+${esc(t(signup?'Create Email Account Now':'View registration status'))}
+</a>
+
+<a class="secondary" href="${localePath(lang,'/login')}">
+${esc(t('Sign in'))}
+</a>
+
+${path==='/'&&free?`
+<p class="status">
+<strong>✓ ${esc(t('100% free to use. No hidden fees.'))}</strong>
+</p>
+`:''}
+
+${path==='/'&&signup?`
+<p class="status">
+${esc(t('No phone number. No ID documents. Just a username and password.'))}
+</p>
+`:''}
+
+${!signup?`
+<p class="status">
+${esc(t('New registrations are currently closed.'))}
+</p>
+`:''}
+
+</section>
+
+<div class="sections">
+
+${sections.map(([h,b])=>
+`<section>
+<h2>${esc(h)}</h2>
+<p>${esc(b)}</p>
+</section>`
+).join('')}
+
+</div>
+
+<section class="resources">
+
+<h2>${esc(t('Explore email resources'))}</h2>
+
+<nav aria-label="Email resources">
+${links}
+</nav>
+
+</section>
+
+</main>
+
+<footer>
+© ${new Date().getFullYear()} ${esc(brand)} ·
+<a href="${localePath(lang,'/help')}">${esc(t('Help'))}</a>
+</footer>
+
+</body>
+</html>`;
+
+ };
+
+ for(const lang of Object.keys(catalogs))
+ for(const page of pages)
+ app.get(localePath(lang,page[0]),(q,s)=>{
+ s.set('Cache-Control','public, max-age=300');
+ s.type('html').send(render(page,lang));
+ });
+
+ app.get('/language/:lang',(q,s)=>{
+
+ const lang=q.params.lang;
+
+ if(!Object.hasOwn(catalogs,lang))
+ return s.sendStatus(404);
+
+ const path=String(q.query.path||'/');
+
+ const allowed=[
+ ...pages.map(p=>p[0]),
+ '/login',
+ '/register'
+ ];
+
+ s.cookie('language',lang,{
+ maxAge:31536000000,
+ sameSite:'lax',
+ secure:true
+ });
+
+ s.set('Cache-Control','no-store')
+ .redirect(303,localePath(lang,allowed.includes(path)?path:'/'));
+
+ });
+
+ app.get('/locale-suggestion',(q,s)=>
+ s.set('Cache-Control','private, no-store')
+ .json({language:choose(q)})
+ );
+
+ app.get('/locale.js',(q,s)=>
+ s.type('application/javascript').send(`
+ fetch('/locale-suggestion')
+ .then(r=>r.json())
+ .then(({language})=>{
+ if(language!=='en' &&
+ location.pathname==='/' &&
+ !sessionStorage.getItem('localeVisited')){
+ sessionStorage.setItem('localeVisited','1');
+ location.replace('/'+language+'/');
+ }
+ }).catch(()=>{});
+ `)
+ );
+
+ app.get('/robots.txt',(q,s)=>
+ s.type('text/plain').send(
+ `User-agent: *
+Disallow: /api/
+Disallow: /inbound
+Disallow: /language/
+Disallow: /translations/
+${ready?'':'# Public pages carry noindex until launch.\n'}Sitemap: ${origin}/sitemap.xml
+`
+ )
+ );
+
+ app.get('/sitemap.xml',(q,s)=>
+ s.type('application/xml').send(
+ `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${ready?Object.keys(catalogs).flatMap(l=>
+ pages.map(([p])=>
+ `<url><loc>${esc(origin+localePath(l,p))}</loc></url>`
+ )
+ ).join(''):''}
+</urlset>`
+ )
+ );
+
+ for(const lang of Object.keys(catalogs))
+ app.get(
+ ['/login','/register']
+ .map(p=>localePath(lang,p))
+ .concat(lang==='en'?['/webmail.html']:[]),
+ (q,s)=>{
+
+ s.set({
+ 'X-Robots-Tag':'noindex, nofollow',
+ 'Cache-Control':'no-store'
+ });
+
+ let html=readFileSync(
+ new URL('./public/webmail.html',import.meta.url),
+ 'utf8'
+ );
+
+ html=html
+ .replace('lang="en"',`lang="${lang}" dir="${direction(lang)}"`)
+ .replace(
+ '</header>',
+ languageBar(
+ lang,
+ q.path.endsWith('register')?'/register':'/login'
+ )+'</header>'
+ );
+
+ html=html
+ .replace(/>([^<>]+)</g,(m,v)=>
+ v.trim()?`>${esc(translate(lang,v,domain))}<`:m
+ )
+ .replace(/placeholder="([^"]+)"/g,(m,v)=>
+ `placeholder="${esc(translate(lang,v,domain))}"`
+ );
+
+ s.type('html').send(html);
+
+ });
+
+ app.get('/translations/:lang',(q,s)=>
+ s.json(
+ Object.hasOwn(catalogs,q.params.lang)
+ ?catalogs[q.params.lang]
+ :{}
+ )
+ );
+
 }
