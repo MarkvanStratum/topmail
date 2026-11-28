@@ -31,7 +31,7 @@ export function sourcePages(domain,free){
  free?'How to create a free email account':'How to create an email account',
  [
  ['Choose your address',`Pick a memorable username. Your address will end in @${domain}. Avoid including sensitive personal details in your username.`],
- ['Choose a strong password','Use a unique password of at least 12 characters. A password manager can help you store it safely. Save a private recovery code from your account settings.'],
+ ['Choose a strong password','Use a unique password of at least 12 characters. A password manager can help you store it safely. Add an optional recovery email from your account settings.'],
  ['Start using your inbox','After registration, sign in to your mailbox. Use Compose to enter a recipient, subject and message. Send a test message to a trusted contact and ask them to reply.']
  ]],
 
@@ -83,7 +83,7 @@ export function sourcePages(domain,free){
  ['Is Topmail free?',free?'Yes. Topmail is 100% free to use. There are no hidden fees.':'Topmail provides personal email accounts.'],
  ['Do I need a phone number or ID?','No. You can register with just a username and password. No phone number, ID documents, SMS verification or mandatory two-factor authentication is required.'],
  ['Can I send and receive email?','Yes. You can send and receive email online. Delivery may be delayed or filtered by other providers.'],
- ['Can I recover my password?','Yes, if you have saved your private recovery code. Use the Forgot your password link on the sign-in page.'],
+ ['Can I recover my password?','Yes, if you have verified an external recovery email. Use the Forgot your password link on the sign-in page.'],
  ['Can I use a desktop email client?','Not currently. Access your mailbox through the web interface.'],
  ['Are there sending limits?','Yes. Accounts currently have a limit of 20 outgoing messages per 24 hours.']
  ]]
