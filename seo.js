@@ -31,7 +31,7 @@ export function sourcePages(domain,free){
  free?'How to create a free email account':'How to create an email account',
  [
  ['Choose your address',`Pick a memorable username. Your address will end in @${domain}. Avoid including sensitive personal details in your username.`],
- ['Choose a strong password','Use a unique password of at least 12 characters. A password manager can help you store it safely. Password recovery is not currently available, so keep it safe.'],
+ ['Choose a strong password','Use a unique password of at least 12 characters. A password manager can help you store it safely. Save a private recovery code from your account settings.'],
  ['Start using your inbox','After registration, sign in to your mailbox. Use Compose to enter a recipient, subject and message. Send a test message to a trusted contact and ask them to reply.']
  ]],
 
@@ -83,7 +83,7 @@ export function sourcePages(domain,free){
  ['Is Topmail free?',free?'Yes. Topmail is 100% free to use. There are no hidden fees.':'Topmail provides personal email accounts.'],
  ['Do I need a phone number or ID?','No. You can register with just a username and password. No phone number, ID documents, SMS verification or mandatory two-factor authentication is required.'],
  ['Can I send and receive email?','Yes. You can send and receive email online. Delivery may be delayed or filtered by other providers.'],
- ['Can I recover my password?','Password recovery is not currently implemented. Keep your password in a secure password manager.'],
+ ['Can I recover my password?','Yes, if you have saved your private recovery code. Use the Forgot your password link on the sign-in page.'],
  ['Can I use a desktop email client?','Not currently. Access your mailbox through the web interface.'],
  ['Are there sending limits?','Yes. Accounts currently have a limit of 20 outgoing messages per 24 hours.']
  ]]
@@ -199,7 +199,7 @@ ${path==='/'?`<section class="privacy-statement" aria-labelledby="privacy-statem
 <svg class="privacy-statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg>
 <h2 id="privacy-statement-title">Your personal data is not our business.</h2>
 <p class="privacy-promise">No unnecessary data collection. No profiling. No data selling. Ever.</p>
-<p class="privacy-detail">We provide email, not advertising profiles. We do not track your mailbox activity or read your emails for advertising purposes.</p>
+<p class="privacy-detail">We provide email, not advertising profiles. We do not track your mailbox activity or read your emails for advertising purposes. Optional advertising measurement on public pages helps us understand sign-ups, with your permission.</p>
 </section><section class="privacy-hero">
 <div class="hero-copy"><p class="eyebrow">${free?'FREE EMAIL · PRIVACY FIRST':'PERSONAL EMAIL · PRIVACY FIRST'}</p>
 <h1>Your email.<br>Your privacy.<br><span>Your freedom.</span></h1>
