@@ -1,9 +1,44 @@
-(()=>{
-const key='topmail_ads_consent_v2';let choice;try{choice=localStorage.getItem(key)}catch{}
-const success=document.getElementById('signup-success');let loaded=false,sent=false,redirected=false;
-function go(){if(redirected)return;redirected=true;location.replace('/login')}
-function load(){if(loaded)return;loaded=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'denied',analytics_storage:'denied'});gtag('js',new Date());gtag('set','allow_ad_personalization_signals',false);gtag('config','AW-18599327132',{allow_enhanced_conversions:false});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id=AW-18599327132';document.head.append(script)}
-function finish(){if(!success)return;if(choice==='yes'&&!sent){sent=true;load();gtag('event','conversion',{send_to:'AW-18599327132/oID_CIf4iMEdEJzr7KRF',value:1.0,currency:'USD',transaction_id:success.dataset.conversion,event_callback:()=>setTimeout(go,3000),event_timeout:2000});setTimeout(go,5000)}else setTimeout(go,3000)}
-if(success){finish();return;}
-const box=document.createElement('aside');box.className='ads-preferences';box.setAttribute('aria-label','Advertising measurement preferences');const msg=document.createElement('span');msg.textContent='Allow optional Google Ads measurement of account sign-ups? ';const yes=document.createElement('button');yes.textContent='Allow';const no=document.createElement('button');no.textContent='Decline';const settings=document.createElement('button');settings.textContent='Advertising privacy settings';for(const b of [yes,no,settings])b.type='button';settings.className='ads-settings';box.append(msg,yes,no);box.hidden=choice==='yes'||choice==='no';settings.onclick=()=>{box.hidden=!box.hidden};function select(v){choice=v;try{localStorage.setItem(key,v)}catch{};box.hidden=true;if(v==='yes')load();else if(loaded){gtag('consent','update',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});if(!success){location.reload();return}}finish()};yes.onclick=()=>select('yes');no.onclick=()=>select('no');document.body.append(box,settings);if(choice==='yes')load();finish();
+
+ // Internal testing only. Do not deploy publicly without applicable consent controls.
+(() => {
+    let redirected = false;
+    const success = document.getElementById('signup-success');
+
+    function go() {
+        if (redirected) return;
+        redirected = true;
+        location.replace('/login');
+    }
+
+    window.dataLayer = window.dataLayer || [];
+
+    window.gtag = function () {
+        window.dataLayer.push(arguments);
+    };
+
+    gtag('js', new Date());
+
+    gtag('set', 'allow_ad_personalization_signals', false);
+
+    gtag('config', 'AW-18599327132', {
+        allow_enhanced_conversions: false
+    });
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18599327132';
+    document.head.append(script);
+
+    if (success) {
+        gtag('event', 'conversion', {
+            send_to: 'AW-18599327132/oID_CIf4iMEdEJzr7KRF',
+            value: 1.0,
+            currency: 'USD',
+            transaction_id: success.dataset.conversion,
+            event_callback: () => setTimeout(go, 3000),
+            event_timeout: 2000
+        });
+
+        setTimeout(go, 5000);
+    }
 })();
