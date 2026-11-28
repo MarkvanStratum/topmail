@@ -172,7 +172,7 @@ ${process.env.GOOGLE_SITE_VERIFICATION
 
 ${lang==='en'&&path==='/'?'<script defer src="/locale.js"></script>':''}
 
-<script defer src="/ads-tracking.js?v=20261128-2"></script></head>
+</head>
 
 <body class="${path==='/'?'privacy-home':''}">
 
