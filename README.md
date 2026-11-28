@@ -31,3 +31,6 @@ Set LEGAL_OPERATOR to the actual legal controller/operator name, LEGAL_ADDRESS t
 
 ## Password recovery
 Users can optionally verify an external recovery email after registration or from the inbox. Existing users must set it up while signed in. Reset links expire after 30 minutes, are single-use, and revoke previous sessions. Existing SMTP credentials are used with no-reply@MAIL_DOMAIN; verify sender acceptance and delivery on staging. Accounts without a verified recovery email cannot be reset. Recovery pages contain no advertising scripts. Database columns are added automatically.
+
+## Inbox advertisements
+Open `/admin` using the existing administrator credentials. Create an advertisement with a title, subtitle, optional uploaded icon, plain-text copy, button label and HTTPS destination. Check Active and save to publish to all inboxes. Edit and uncheck Active to withdraw, or delete. No ads are seeded. The database table is created automatically at startup. Ads are separate from email records and do not affect mail counts. No individual ad view/click tracking or targeting is implemented.
