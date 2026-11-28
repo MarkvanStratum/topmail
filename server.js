@@ -13,8 +13,8 @@ const privateHelmet = helmet();
 
 const publicHelmet = helmet({
     crossOriginOpenerPolicy: {
-        policy: "same-origin-allow-popups"
-    },
+    policy: "unsafe-none"
+},
     contentSecurityPolicy: {
         directives: {
             scriptSrc: [
