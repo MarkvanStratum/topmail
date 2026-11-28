@@ -4,7 +4,71 @@ import {installSEO} from './seo.js';
 import express from 'express';import pg from 'pg';import bcrypt from 'bcryptjs';import helmet from 'helmet';import rateLimit from 'express-rate-limit';import cookieParser from 'cookie-parser';import crypto from 'node:crypto';import nodemailer from 'nodemailer';import {simpleParser} from 'mailparser';
 const {DATABASE_URL,MAIL_DOMAIN,INBOUND_SECRET,SMTP_HOST,SMTP_USER,SMTP_PASS,SMTP_PORT='587',PORT='8080',PUBLIC_SIGNUP='false'}=process.env;
 if(!DATABASE_URL||!MAIL_DOMAIN||!INBOUND_SECRET||INBOUND_SECRET.length<32)throw Error('Configure DATABASE_URL, MAIL_DOMAIN and a 32+ character INBOUND_SECRET');
-const db=new pg.Pool({connectionString:DATABASE_URL});const app=express();app.set('trust proxy',1);app.use((q,s,n)=>{const privateRoute=/^\/(?:admin(?:[\/-]|$)|api(?:\/|$)|inbound(?:\/|$))/.test(q.path);return (privateRoute?helmet():helmet({contentSecurityPolicy:{directives:{scriptSrc:["'self'","https://www.googletagmanager.com","https://www.googleadservices.com","https://www.google.com"],connectSrc:["'self'","https://*.google.com","https://*.googleadservices.com","https://*.googletagmanager.com","https://*.doubleclick.net","https://*.google-analytics.com"],imgSrc:["'self'","data:","https://*.google.com","https://*.googleadservices.com","https://*.googletagmanager.com","https://*.doubleclick.net","https://*.google-analytics.com"],frameSrc:["'self'","https://*.googletagmanager.com","https://*.doubleclick.net","https://*.google.com"]}}}))(q,s,n)});app.use(cookieParser());app.use(['/api','/inbound'],(q,s,n)=>{s.set({'X-Robots-Tag':'noindex, nofollow','Cache-Control':'no-store'});n()});app.use(express.json({limit:'12mb'}));
+const db = new pg.Pool({connectionString: DATABASE_URL});
+const app = express();
+
+app.set('trust proxy', 1);
+
+const privateHelmet = helmet();
+
+const publicHelmet = helmet({
+    crossOriginOpenerPolicy: {
+        policy: "same-origin-allow-popups"
+    },
+    contentSecurityPolicy: {
+        directives: {
+            scriptSrc: [
+                "'self'",
+                "https://www.googletagmanager.com",
+                "https://www.googleadservices.com",
+                "https://www.google.com",
+                "https://googleads.g.doubleclick.net"
+            ],
+            connectSrc: [
+                "'self'",
+                "https://*.google.com",
+                "https://*.google.co.uk",
+                "https://*.googleadservices.com",
+                "https://*.googletagmanager.com",
+                "https://*.doubleclick.net",
+                "https://*.google-analytics.com"
+            ],
+            imgSrc: [
+                "'self'",
+                "data:",
+                "https://*.google.com",
+                "https://*.google.co.uk",
+                "https://*.googleadservices.com",
+                "https://*.googletagmanager.com",
+                "https://*.doubleclick.net",
+                "https://*.google-analytics.com"
+            ],
+            frameSrc: [
+                "'self'",
+                "https://*.googletagmanager.com",
+                "https://*.doubleclick.net",
+                "https://*.google.com"
+            ]
+        }
+    }
+});
+
+app.use((q, s, n) => {
+    const privateRoute = /^\/(?:admin(?:[\/-]|$)|api(?:\/|$)|inbound(?:\/|$))/.test(q.path);
+    return (privateRoute ? privateHelmet : publicHelmet)(q, s, n);
+});
+
+app.use(cookieParser());
+
+app.use(['/api', '/inbound'], (q, s, n) => {
+    s.set({
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'no-store'
+    });
+    n();
+});
+
+app.use(express.json({limit: '12mb'}));
 await db.query(`CREATE TABLE IF NOT EXISTS users(id bigserial PRIMARY KEY,address text UNIQUE NOT NULL,password text NOT NULL);CREATE TABLE IF NOT EXISTS sessions(token text PRIMARY KEY,uid bigint REFERENCES users(id) ON DELETE CASCADE,expires timestamptz NOT NULL);CREATE TABLE IF NOT EXISTS messages(id bigserial PRIMARY KEY,uid bigint REFERENCES users(id) ON DELETE CASCADE,folder text NOT NULL,sender text NOT NULL,recipient text NOT NULL,subject text NOT NULL,body text NOT NULL,attachments jsonb NOT NULL DEFAULT '[]',created timestamptz DEFAULT now(),seen boolean DEFAULT false);CREATE INDEX IF NOT EXISTS msg_owner ON messages(uid,folder,created);CREATE TABLE IF NOT EXISTS sends(uid bigint,created timestamptz DEFAULT now());`);
 await installAdmin(app,db);
 await db.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_version text; ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_accepted_at timestamptz');
