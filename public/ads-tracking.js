@@ -39,6 +39,6 @@
             event_timeout: 2000
         });
 
-        setTimeout(go, 5000);
+        setTimeout(go, 15000);
     }
 })();
