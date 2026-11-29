@@ -199,7 +199,7 @@ ${path==='/'?`<section class="privacy-statement" aria-labelledby="privacy-statem
 <svg class="privacy-statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg>
 <h2 id="privacy-statement-title">Your personal data is not our business.</h2>
 <p class="privacy-promise">No unnecessary data collection. No profiling. No data selling. Ever.</p>
-<p class="privacy-detail">We provide email, not advertising profiles. We do not track your mailbox activity or read your emails for advertising purposes. Optional advertising measurement on public pages helps us understand sign-ups, with your permission.</p>
+<p class="privacy-detail">We provide email, not advertising profiles. We do not track your mailbox activity or read your emails for advertising purposes.</p>
 </section><section class="privacy-hero">
 <div class="hero-copy"><p class="eyebrow">${free?'FREE EMAIL · PRIVACY FIRST':'PERSONAL EMAIL · PRIVACY FIRST'}</p>
 <h1>Your email.<br>Your privacy.<br><span>Your freedom.</span></h1>
