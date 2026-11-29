@@ -170,7 +170,7 @@ ${process.env.GOOGLE_SITE_VERIFICATION
 
 <script type="application/ld+json">${schema}</script>
 
-${lang==='en'&&path==='/'?'<script defer src="/locale.js"></script>':''}
+<script defer src="/ads-tracking.js"></script>
 
 </head>
 
@@ -208,7 +208,7 @@ ${path==='/'?`<section class="privacy-statement" aria-labelledby="privacy-statem
 <p class="hero-note">${signup?'Just a username and password.':'New registrations are currently closed.'} ${free?'No subscription fees.':''}</p></div>
 <div class="privacy-visual"><div class="visual-top"><span class="visual-mark">✦</span><span>YOUR SPACE ONLINE</span></div><div class="envelope" aria-hidden="true"><svg viewBox="0 0 240 150" fill="none"><rect x="16" y="20" width="208" height="110" rx="18" stroke="currentColor" stroke-width="3"/><path d="m20 30 100 70 100-70M20 120l70-53m130 53-70-53" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="191" cy="111" r="30" fill="#b9f5d5" stroke="#102e35" stroke-width="4"/><path d="m178 111 9 9 17-19" stroke="#102e35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="visual-address">you@${esc(domain)}</div><div class="visual-caption">Your inbox. Not an advertising profile.</div></div></section>
 <section class="privacy-pillars" aria-label="Our commitments"><article><span>01 / SIMPLICITY</span><h2>No phone. No ID.</h2><p>Choose a username and password. No mandatory SMS verification or identity documents.</p></article><article><span>02 / PRIVACY</span><h2>No data selling.</h2><p>We do not sell personal data or use your email activity to build advertising profiles.</p></article><article><span>03 / ACCESS</span><h2>${free?'Free means free.':'Email made simple.'}</h2><p>${free?'No paid subscription or hidden fees.':'Access your email directly in your browser.'} Send and receive email online.</p></article></section>
-<section class="privacy-explain"><div><p class="eyebrow">TRANSPARENCY BY DESIGN</p><h2>Only the information needed to run your email.</h2></div><div><p>We do not ask for your real name, phone number or identity documents at signup. We store your account details, messages and necessary operational information to deliver email, prevent abuse and meet legal obligations.</p><p>Our service is end-to-end encrypted. Learn exactly what we process and why in our <a href="/privacy">Privacy Policy</a>.</p></div></section>`:`<section class="hero">
+<section class="privacy-explain"><div><p class="eyebrow">TRANSPARENCY BY DESIGN</p><h2>Only the information needed to run your email.</h2></div><div><p>We do not ask for your real name, phone number or identity documents at signup. We store your account details, messages and necessary operational information to deliver email, prevent abuse and meet legal obligations.</p><p>Our website uses HTTPS. Ordinary email is not end-to-end encrypted. Learn exactly what we process and why in our <a href="/privacy">Privacy Policy</a>.</p></div></section>`:`<section class="hero">
 
 <p class="eyebrow">
 ${esc(t(path==='/'?(free?'100% FREE EMAIL. ZERO HASSLE.':'EMAIL. ZERO HASSLE.'):'PERSONAL WEBMAIL'))}
@@ -316,21 +316,6 @@ ${links}
  app.get('/locale-suggestion',(q,s)=>
  s.set('Cache-Control','private, no-store')
  .json({language:choose(q)})
- );
-
- app.get('/locale.js',(q,s)=>
- s.type('application/javascript').send(`
- fetch('/locale-suggestion')
- .then(r=>r.json())
- .then(({language})=>{
- if(language!=='en' &&
- location.pathname==='/' &&
- !sessionStorage.getItem('localeVisited')){
- sessionStorage.setItem('localeVisited','1');
- location.replace('/'+language+'/');
- }
- }).catch(()=>{});
- `)
  );
 
  app.get('/robots.txt',(q,s)=>
