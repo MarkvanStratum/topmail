@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /inbound
+Disallow: /inbox
+Disallow: /thank-you
+
+Sitemap: https://topmail.fit/sitemap.xml
