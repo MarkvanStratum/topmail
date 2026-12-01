@@ -1,3 +1,4 @@
+import {withMetaPixel} from './meta-pixel.js';
 import {signupCountry} from './country.js';
 import {legalVersion} from './legal.js';
 import {installAdmin} from './admin.js';
@@ -70,6 +71,6 @@ app.get('/thank-you',wrap(async(q,s)=>{
  const token=q.cookies.session;if(!token)return s.redirect('/login');
  const r=await db.query('UPDATE sessions SET signup_pending=false WHERE token=$1 AND expires>now() AND signup_pending=true RETURNING uid',[hash(token)]);
  if(!r.rows.length)return s.redirect('/login');
- s.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Account created | Topmail</title><link rel="stylesheet" href="/seo.css"></head><body><header><a class="brand" href="/">✦ Topmail</a></header><main id="signup-success"><h1>Your email account has been successfully created.</h1><p>Welcome to Topmail. Your inbox is ready.</p><p><a href="/recovery-settings">Set up password recovery (recommended)</a></p><p><a href="/login">Continue to your inbox</a></p><noscript><p>Use the link above to open your inbox.</p></noscript></main></body></html>`);
+ s.type('html').send(withMetaPixel(q,s,`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Account created | Topmail</title><link rel="stylesheet" href="/seo.css"></head><body><header><a class="brand" href="/">✦ Topmail</a></header><main id="signup-success"><h1>Your email account has been successfully created.</h1><p>Welcome to Topmail. Your inbox is ready.</p><p><a href="/recovery-settings">Set up password recovery (recommended)</a></p><p><a href="/login">Continue to your inbox</a></p><noscript><p>Use the link above to open your inbox.</p></noscript></main></body></html>`,true));
 }));
 installSEO(app,{domain:MAIL_DOMAIN,signup:PUBLIC_SIGNUP==='true'});app.use(express.static('public',{index:false}));app.use((q,s)=>s.status(404).set('X-Robots-Tag','noindex').type('text/plain').send('Page not found'));app.use((err,q,s,n)=>{console.error(err.message);s.status(500).json({error:'Request failed'});});app.listen(Number(PORT),'0.0.0.0');

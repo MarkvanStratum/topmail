@@ -1,3 +1,4 @@
+import {withMetaPixel} from './meta-pixel.js';
 import {extraPages} from "./extra-seo.js";
 import {installLegal} from "./legal.js";
 
@@ -284,7 +285,7 @@ ${links}
  for(const page of pages)
  app.get(localePath(lang,page[0]),(q,s)=>{
  s.set('Cache-Control','public, max-age=300');
- s.type('html').send(render(page,lang));
+ s.type('html').send(withMetaPixel(q,s,render(page,lang)));
  });
 
  app.get('/language/:lang',(q,s)=>{
