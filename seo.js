@@ -201,8 +201,7 @@ ${path==='/'?`<section class="privacy-statement" aria-labelledby="privacy-statem
 <h2 id="privacy-statement-title">Your personal data is not our business.</h2>
 <p class="privacy-promise">No unnecessary data collection. No profiling. No data selling. Ever.</p>
 <p class="privacy-detail">We provide email, not advertising profiles. We do not sell your personal data, track your mailbox activity or read your emails for advertising purposes.</p>
-<p class="privacy-promise">Our email service is independent of Google. We do not use Google Analytics or Google advertising trackers, and we do not share your mailbox data with Big Tech for advertising purposes.
-
+<p class="privacy-detail">Our email service is independent of Google. We do not use Google Analytics or Google advertising trackers, and we do not share your mailbox data with Big Tech for advertising purposes.
 Your emails are yours. Your private life is yours. And we believe it should stay that way.</p>
 </section><section class="privacy-hero">
 <div class="hero-copy"><p class="eyebrow">${free?'FREE EMAIL · PRIVACY FIRST':'PERSONAL EMAIL · PRIVACY FIRST'}</p>
