@@ -1,3 +1,4 @@
+import {installContacts} from './contacts.js';
 import {installConfidential} from './confidential.js';
 import {installPush} from './push.js';
 import {withMetaPixel} from './meta-pixel.js';
@@ -18,6 +19,7 @@ await db.query(`CREATE TABLE IF NOT EXISTS users(id bigserial PRIMARY KEY,addres
 await installAdmin(app,db);
 await db.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_email text; ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_pending_email text; ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_verify_hash text; ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_verify_until timestamptz; ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_hash text; ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_until timestamptz; ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_sent_at timestamptz; ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_version text; ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_accepted_at timestamptz; ALTER TABLE sessions ADD COLUMN IF NOT EXISTS signup_pending boolean NOT NULL DEFAULT false');
 const wrap=f=>(req,res,next)=>Promise.resolve(f(req,res,next)).catch(next);const hash=s=>crypto.createHash('sha256').update(s).digest('hex');const auth=wrap(async(req,res,next)=>{const t=req.cookies.session;if(!t)return res.sendStatus(401);const r=await db.query('SELECT users.id,address FROM sessions JOIN users ON users.id=sessions.uid WHERE token=$1 AND expires>now()',[hash(t)]);if(!r.rows.length)return res.sendStatus(401);req.user=r.rows[0];if(!['GET','HEAD'].includes(req.method)&&req.get('x-mail-client')!=='1')return res.sendStatus(403);next()});
+await installContacts(app,db,auth,wrap);
 const notifyIncoming=await installPush(app,db,auth,wrap);
 const sendConfidential=await installConfidential(app,db,auth,wrap);
 const limiter=rateLimit({windowMs:900000,limit:15});
@@ -78,6 +80,6 @@ app.get('/thank-you',wrap(async(q,s)=>{
  const token=q.cookies.session;if(!token)return s.redirect('/login');
  const r=await db.query('UPDATE sessions SET signup_pending=false WHERE token=$1 AND expires>now() AND signup_pending=true RETURNING uid',[hash(token)]);
  if(!r.rows.length)return s.redirect('/login');
- s.type('html').send(withMetaPixel(q,s,`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Account created | Topmail</title><link rel="stylesheet" href="/seo.css"></head><body><header><a class="brand" href="/"><img class="topmail-mark" src="/favicon.svg" alt=""><span>Topmail</span></a></header><main id="signup-success"><h1>Your email account has been successfully created.</h1><p>Welcome to Topmail. Your inbox is ready.</p><p><a href="/recovery-settings">Set up password recovery (recommended)</a></p><p><a href="/login">Continue to your inbox</a></p><noscript><p>Use the link above to open your inbox.</p></noscript></main></body></html>`,true));
+ s.type('html').send(withMetaPixel(q,s,`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Account created | Topmail</title><script defer src="/signup-welcome.js"></script><link rel="stylesheet" href="/seo.css"></head><body><header><a class="brand" href="/"><img class="topmail-mark" src="/favicon.svg" alt=""><span>Topmail</span></a></header><main id="signup-success"><h1>Your email account has been successfully created.</h1><p>Welcome to Topmail. Your inbox is ready.</p><p><a href="/recovery-settings">Set up password recovery (recommended)</a></p><p><a href="/login?welcome=contacts">Continue to your inbox</a></p><noscript><p>Use the link above to open your inbox.</p></noscript></main></body></html>`,true));
 }));
 installSEO(app,{domain:MAIL_DOMAIN,signup:PUBLIC_SIGNUP==='true'});app.use(express.static('public',{index:false}));app.use((q,s)=>s.status(404).set('X-Robots-Tag','noindex').type('text/plain').send('Page not found'));app.use((err,q,s,n)=>{console.error(err.message);s.status(500).json({error:'Request failed'});});app.listen(Number(PORT),'0.0.0.0');
