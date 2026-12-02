@@ -35,3 +35,12 @@
 #welcomeFlow .tm-welcome-status:empty{display:none}
 #welcomeFlow button:focus-visible,#welcomeFlow input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:480px){#welcomeFlow{padding:22px;border-radius:22px}#welcomeFlow #flowContent{gap:10px}#welcomeFlow .tm-manifesto{padding:14px}}
+
+/* Feature tour: onboarding only. */
+#welcomeFlow[data-step="features"]{width:min(650px,calc(100% - 24px))}
+#welcomeFlow .tm-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#welcomeFlow .tm-feature-card{display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #ffffff25;border-radius:16px;background:#ffffff0d}
+#welcomeFlow .tm-feature-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:#b9e7ff20;color:#b9e7ff;font-size:22px}
+#welcomeFlow .tm-feature-card h3{margin:0 0 5px;font-size:15px;line-height:1.25;color:white}
+#welcomeFlow .tm-feature-card p{font-size:12px;line-height:1.45}
+@media(max-width:480px){#welcomeFlow .tm-feature-grid{grid-template-columns:1fr}#welcomeFlow .tm-feature-card{padding:12px}}
