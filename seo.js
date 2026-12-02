@@ -160,7 +160,7 @@ ${alternates}
 <meta property="og:site_name" content="${esc(brand)}">
 
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#3159d9">
+<meta name="theme-color" content="#1e3a5f">
 
 ${process.env.GOOGLE_SITE_VERIFICATION
 ?`<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">`
