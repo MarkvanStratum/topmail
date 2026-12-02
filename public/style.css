@@ -10,3 +10,6 @@
 .mail-brand{font-style:italic}.mail-brand img{width:36px;height:30px;object-fit:contain;flex:none}
 
 #pushSettings{margin:12px 0;font-size:13px}#pushSettings button{width:100%;padding:9px}#pushSettings label{display:flex;align-items:flex-start;gap:6px;margin:8px 0}#pushSettings input{width:auto;margin:3px 0}#pushStatus{display:block}
+
+.mail-active #composeConfidential{display:block;margin:0 0 18px 12px;background:#d8e6ff;color:#16346c;border-radius:16px;padding:12px 16px;font-weight:650;white-space:normal;text-align:center}
+@media(max-width:700px){.mail-active #composeConfidential{margin:0 0 10px;padding:12px 8px;font-size:13px}}
