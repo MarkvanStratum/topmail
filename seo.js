@@ -181,7 +181,7 @@ ${process.env.GOOGLE_SITE_VERIFICATION
 
 <header>
 
-<a class="brand" href="${localePath(lang,'/')}">✦ ${esc(brand)}</a>
+<a class="brand" href="${localePath(lang,'/')}"><img class="topmail-mark" src="/favicon.svg" alt=""><span>${esc(brand)}</span></a>
 
 <nav aria-label="Main navigation">
 <a href="${localePath(lang,'/webmail')}">${esc(t('Features'))}</a>
