@@ -15,3 +15,23 @@
 @media(max-width:700px){.mail-active #composeConfidential{margin:0 0 10px;padding:12px 8px;font-size:13px}}
 
 .mail-active header .mail-brand{width:auto;flex:none;gap:8px}.mail-active header .mail-brand span{margin:0;font-size:23px;font-weight:800;letter-spacing:-.7px;color:#1e3a5f}.tm-dialog{width:min(510px,calc(100% - 28px));max-height:85vh;overflow:auto;border:1px solid #dce5f4;border-radius:24px;padding:30px;color:#17233b;background:linear-gradient(145deg,#fff,#eef4ff);box-shadow:0 24px 90px #10284c55}.tm-dialog::backdrop{background:#10203b99;backdrop-filter:blur(5px)}.tm-dialog h2{font-size:34px;letter-spacing:-1.5px;line-height:1.1;margin:15px 0}.tm-dialog p{line-height:1.6}.tm-dialog small{letter-spacing:1.5px}.tm-dialog button{margin:8px 0;width:100%;font-weight:650}.tm-dialog .tm-skip{background:transparent;color:#526078}.tm-dialog input[type=checkbox]{width:auto}.tm-contact{display:flex;align-items:center;gap:8px;border-bottom:1px solid #dce5f4;padding:8px 0;overflow-wrap:anywhere}.tm-contact span{flex:1;min-width:0}.tm-contact button{width:auto;padding:7px;font-size:12px}#contactsOpen{margin:12px;width:calc(100% - 24px)}@media(max-width:750px){.mail-active header .mail-brand span{font-size:19px}.tm-dialog{padding:22px}#contactsOpen{margin:8px 0;width:100%;padding:8px}}
+
+/* Welcome flow only — shared visual identity for both onboarding steps. */
+#welcomeFlow{box-sizing:border-box;width:min(580px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:32px;border:1px solid #ffffff30;border-radius:28px;background:radial-gradient(ellipse at top right,#345d88 0%,transparent 55%),linear-gradient(150deg,#142c4c,#0c192e);color:#f7faff;box-shadow:0 28px 100px #07132688;overflow:auto}
+#welcomeFlow::backdrop{background:#081426a6;backdrop-filter:blur(8px)}
+#welcomeFlow #flowContent{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+#welcomeFlow .tm-welcome-mark{display:grid;place-items:center;width:46px;height:46px;border:1px solid #ffffff38;border-radius:15px;background:#ffffff15;color:#b9e7ff;font-size:27px}
+#welcomeFlow small{font-size:11px;font-weight:800;letter-spacing:2px;color:#b9e7ff}
+#welcomeFlow h2{font-size:clamp(30px,6vw,44px);line-height:1.04;letter-spacing:-1.8px;margin:0;color:#fff}
+#welcomeFlow p{font-size:14px;line-height:1.55;margin:0;color:#dce7f5}
+#welcomeFlow .tm-manifesto{background:#ffffff0d;border:1px solid #ffffff25;border-radius:18px;padding:18px;display:grid;gap:8px}
+#welcomeFlow .tm-manifesto h3{font-size:24px;letter-spacing:-.7px;line-height:1.15;margin:0;color:white}
+#welcomeFlow .tm-notification-choice{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.45;color:#dce7f5;margin:4px 0 0}
+#welcomeFlow .tm-notification-choice input{flex:none;margin:3px 0 0;accent-color:#8bd7ff}
+#welcomeFlow button{border-radius:13px;margin:0;padding:14px 16px;background:#b9e7ff;color:#102846;font-size:15px;font-weight:800;box-shadow:none}
+#welcomeFlow button:hover{background:#e0f4ff}
+#welcomeFlow .tm-skip{background:transparent;color:#c7d5e7;font-size:13px;padding:10px}
+#welcomeFlow .tm-skip:hover{background:#ffffff12}
+#welcomeFlow .tm-welcome-status:empty{display:none}
+#welcomeFlow button:focus-visible,#welcomeFlow input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:480px){#welcomeFlow{padding:22px;border-radius:22px}#welcomeFlow #flowContent{gap:10px}#welcomeFlow .tm-manifesto{padding:14px}}

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 export async function installContacts(app,db,auth,wrap){
  const {GOOGLE_CLIENT_ID:id,GOOGLE_CLIENT_SECRET:secret,GOOGLE_REDIRECT_URI:redirect}=process.env;
- const ready=!!(id&&secret&&redirect==='https://topmail.fit/auth/google/contacts/callback');
+ const ready=!!(process.env.GOOGLE_CONTACT_IMPORT_ENABLED==='true'&&id&&secret&&redirect==='https://topmail.fit/auth/google/contacts/callback');
  const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
  await db.query(`CREATE TABLE IF NOT EXISTS contacts(uid bigint REFERENCES users(id) ON DELETE CASCADE,email text NOT NULL,name text NOT NULL DEFAULT '',PRIMARY KEY(uid,email)); CREATE TABLE IF NOT EXISTS contact_oauth(state text PRIMARY KEY,uid bigint REFERENCES users(id) ON DELETE CASCADE,session_hash text NOT NULL,verifier text NOT NULL,expires timestamptz NOT NULL,onboarding boolean NOT NULL);`);
  app.get('/api/contacts',auth,wrap(async(q,s)=>s.json({google:ready,contacts:(await db.query('SELECT email,name FROM contacts WHERE uid=$1 ORDER BY name,email',[q.user.id])).rows})));
