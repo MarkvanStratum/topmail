@@ -4,8 +4,11 @@ import {legalVersion} from './legal.js';
 import {installAdmin} from './admin.js';
 import {installSEO} from './seo.js';
 import express from 'express';import pg from 'pg';import bcrypt from 'bcryptjs';import helmet from 'helmet';import rateLimit from 'express-rate-limit';import cookieParser from 'cookie-parser';import crypto from 'node:crypto';import nodemailer from 'nodemailer';import {simpleParser} from 'mailparser';
-const {DATABASE_URL,MAIL_DOMAIN,INBOUND_SECRET,SMTP_HOST,SMTP_USER,SMTP_PASS,SMTP_PORT='587',PORT='8080',PUBLIC_SIGNUP='false'}=process.env;
-if(!DATABASE_URL||!MAIL_DOMAIN||!INBOUND_SECRET||INBOUND_SECRET.length<32)throw Error('Configure DATABASE_URL, MAIL_DOMAIN and a 32+ character INBOUND_SECRET');
+const {DATABASE_URL,INBOUND_SECRET,SMTP_HOST,SMTP_USER,SMTP_PASS,SMTP_PORT='587',PORT='8080',PUBLIC_SIGNUP='false'}=process.env;
+// New registrations use the new domain; existing addresses remain stored unchanged.
+const MAIL_DOMAIN='topmail1.com';
+const LOCAL_MAIL_DOMAINS=new Set(['topmail.fit',MAIL_DOMAIN]);
+if(!DATABASE_URL||!INBOUND_SECRET||INBOUND_SECRET.length<32)throw Error('Configure DATABASE_URL and a 32+ character INBOUND_SECRET');
 const db=new pg.Pool({connectionString:DATABASE_URL});const app=express();app.set('trust proxy',1);
 const strictHelmet=helmet({contentSecurityPolicy:{directives:{imgSrc:["'self'",'data:'],styleSrc:["'self'","'unsafe-inline'"]}}});
 app.use(strictHelmet);app.use(cookieParser());app.use(['/api','/inbound'],(q,s,n)=>{s.set({'X-Robots-Tag':'noindex, nofollow','Cache-Control':'no-store'});n()});app.use(express.json({limit:'12mb'}));
@@ -22,9 +25,9 @@ async function session(res,id,signup=false){const t=crypto.randomBytes(32).toStr
 app.post('/api/register',signupLimiter,limiter,wrap(async(req,res)=>{if(PUBLIC_SIGNUP!=='true')return res.status(403).json({error:'Registration is closed'});const {username,password,acceptTerms}=req.body;if(acceptTerms!=='yes')return res.status(400).json({error:'Please accept the Terms and acknowledge the Privacy Policy'});if(typeof username!=='string'||!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)||['admin','postmaster','abuse','support','security','root'].includes(username)||typeof password!=='string'||password.length<5||Buffer.byteLength(password)>72)return res.status(400).json({error:'Choose a valid username and password of at least 5 characters and at most 72 bytes'});const address=username+'@'+MAIL_DOMAIN;const r=await db.query('INSERT INTO users(address,password,terms_version,terms_accepted_at,signup_country) VALUES($1,$2,$3,now(),$4) ON CONFLICT DO NOTHING RETURNING id',[address,await bcrypt.hash(password,12),legalVersion,signupCountry(req.ip)]);if(!r.rows.length)return res.status(409).json({error:'Address unavailable'});await session(res,r.rows[0].id,true);res.json({address})}));
 app.post('/api/login',limiter,wrap(async(req,res)=>{const {address,password}=req.body;if(typeof address!=='string'||typeof password!=='string'||Buffer.byteLength(password)>72)return res.sendStatus(400);const r=await db.query('SELECT * FROM users WHERE address=$1',[address.toLowerCase()]);if(!r.rows.length||!await bcrypt.compare(password,r.rows[0].password))return res.status(401).json({error:'Invalid credentials'});await session(res,r.rows[0].id);res.json({address:r.rows[0].address})}));
 // Recovery email must be verified before it can receive password reset links.
-const recoveryOrigin=new URL(process.env.SITE_URL||'https://'+MAIL_DOMAIN).origin;
+const recoveryOrigin=new URL(process.env.SITE_URL||'https://topmail.fit').origin;
 const recoveryLimiter=rateLimit({windowMs:900000,limit:10});
-const validEmail=e=>typeof e==='string'&&e.length<=254&&/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e)&&e.split('@')[1].toLowerCase()!==MAIL_DOMAIN.toLowerCase();
+const validEmail=e=>typeof e==='string'&&e.length<=254&&/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e)&&!LOCAL_MAIL_DOMAINS.has(e.split('@')[1].toLowerCase());
 const tokenOK=t=>typeof t==='string'&&/^[a-f0-9]{64}$/.test(t);
 async function recoveryMail(to,subject,path,token){if(!transport)throw Error('SMTP unavailable');await transport.sendMail({from:'Topmail <no-reply@'+MAIL_DOMAIN+'>',to,subject,text:subject+'\n\n'+recoveryOrigin+path+'#'+token+'\n\nThis link expires in 30 minutes. If you did not request this, ignore this email.'});}
 app.post('/api/recovery/setup',recoveryLimiter,auth,wrap(async(q,s)=>{

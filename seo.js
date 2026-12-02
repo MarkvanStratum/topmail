@@ -95,7 +95,7 @@ export function sourcePages(domain,free){
 
 export function installSEO(app,{domain,signup}) {
 
- const origin = new URL(process.env.SITE_URL || `https://${domain}`).origin;
+ const origin = new URL(process.env.SITE_URL || 'https://topmail.fit').origin;
  const brand=process.env.SITE_NAME || 'Topmail';
  const free=process.env.FREE_PLAN==='true';
  const ready=signup && process.env.SEO_INDEXABLE==='true';
