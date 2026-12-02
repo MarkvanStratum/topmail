@@ -15,6 +15,7 @@
     "nodemailer": "^6.10.0",
     "cookie-parser": "^1.4.7",
     "geoip-lite": "^1.4.10",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "qrcode": "^1.5.4"
   }
 }

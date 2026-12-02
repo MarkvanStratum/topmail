@@ -1,0 +1,13 @@
+import crypto from 'node:crypto';
+import rateLimit from 'express-rate-limit';
+import QRCode from 'qrcode';
+const digest=t=>crypto.createHash('sha256').update(t).digest('hex');
+export async function installConfidential(app,db,auth,wrap){
+ await db.query('CREATE TABLE IF NOT EXISTS confidential_messages(token_hash text PRIMARY KEY, uid bigint REFERENCES users(id) ON DELETE CASCADE, sender text NOT NULL, subject text NOT NULL, body text NOT NULL, expires timestamptz NOT NULL); CREATE INDEX IF NOT EXISTS confidential_expiry ON confidential_messages(expires)');
+ const purge=()=>db.query('DELETE FROM confidential_messages WHERE expires<=now()').catch(()=>console.error('Confidential cleanup failed'));
+ await purge();setInterval(purge,60000).unref();
+ app.get('/api/contact-qr',auth,wrap(async(q,s)=>{s.type('png').send(await QRCode.toBuffer('mailto:'+q.user.address,{width:320,margin:4,errorCorrectionLevel:'M'}));}));
+ app.get('/confidential',(q,s)=>{s.set({'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'});s.sendFile(new URL('./public/confidential.html',import.meta.url).pathname)});
+ app.post('/api/confidential/read',rateLimit({windowMs:60000,limit:60}),wrap(async(q,s)=>{if(q.get('x-mail-client')!=='1'||typeof q.body.token!=='string'||!/^[a-f0-9]{64}$/.test(q.body.token))return s.sendStatus(400);const r=await db.query('SELECT sender,subject,body,expires FROM confidential_messages WHERE token_hash=$1 AND expires>now()',[digest(q.body.token)]);if(!r.rowCount)return s.status(410).json({error:'This message has expired or is unavailable.'});s.json(r.rows[0]);}));
+ return async function sendConfidential(transport,user,to,subject,body,minutes){const token=crypto.randomBytes(32).toString('hex');const key=digest(token);const r=await db.query("INSERT INTO confidential_messages(token_hash,uid,sender,subject,body,expires) VALUES($1,$2,$3,$4,$5,now()+$6::int*interval '1 minute') RETURNING expires",[key,user.id,user.address,subject,body,minutes]);const expires=r.rows[0].expires;const link='https://topmail.fit/confidential#'+token;const text='You received a confidential message from '+user.address+'.\n\nRead it on Topmail: '+link+'\n\nAccess expires at '+expires.toISOString()+'. Anyone with the link can read it until then. Do not forward the link.';try{await transport.sendMail({from:user.address,to,subject:'Confidential message via Topmail',text});}catch(e){await db.query('DELETE FROM confidential_messages WHERE token_hash=$1',[key]);throw e;}return {subject:'Confidential message via Topmail',body:'Confidential message sent. Access expires at '+expires.toISOString()+'. The original content is not retained in Sent.'};};
+}
